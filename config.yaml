@@ -1,0 +1,41 @@
+redis:
+  url: "redis://127.0.0.1:6379"
+
+# Logging configuration
+# `output`: one of `terminal`, `file`, or `both`. Defaults to `terminal`.
+# `file_path`: optional path to write log file when `file` or `both` is selected.
+# `level`: tracing level (trace, debug, info, warn, error). Defaults to `trace`.
+logging:
+  output: terminal
+  # file_path: "talos.log"
+  level: "trace"
+
+producers:
+  # 每个 producer 是一个列表项，键名为任务名 (task_name)，值为该任务配置
+  - hello_command:
+      type: command
+      # path 指向要使用的 redis 路径（可与顶层 redis.url 一致或覆盖）
+      # Redis 内部表路径（例如：producers:<task_name>），用于在 Redis 中存放该任务的数据
+      path: "producers:hello_command"
+      command: "echo hello"
+      run_once: false
+      schedule: "*/5 * * * * *"
+
+  - osquery_processes:
+      type: osquery
+      path: "producers:osquery_processes"
+      query: "select * from processes limit 1"
+      run_once: false
+      schedule: "*/10 * * * * *"
+
+  - httpbin_get:
+      type: web
+      path: "producers:httpbin_get"
+      url: "https://httpbin.org/get"
+      run_once: false
+      schedule: "*/15 * * * * *"
+
+consumer:
+  buffer_size: 100
+
+cpu_id: 0

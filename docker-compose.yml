@@ -1,0 +1,14 @@
+services:
+  dev:
+    image: ubuntu:latest
+    volumes:
+      - .:/root/talos
+    working_dir: /root/talos
+    command: tail -f /dev/null
+    environment:
+      - DEBIAN_FRONTEND=noninteractive
+
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"
